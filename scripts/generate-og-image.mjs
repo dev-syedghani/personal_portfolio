@@ -8,9 +8,9 @@ import { getLiveDownloadTotal } from './lib/gemStats.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 
-// Ruby fire, matching the site's --accent-text / --accent.
-const GOLD = '#FF7D88';
-const BORDER_GOLD = 'rgba(232,52,74,0.28)';
+// Cyan current, matching the site's --accent-text / --accent.
+const GOLD = '#7DF4FF';
+const BORDER_GOLD = 'rgba(25,227,255,0.28)';
 
 function h(type, props = {}, ...children) {
   children = children.flat(Infinity).filter(c => c !== null && c !== undefined && c !== false);
@@ -50,7 +50,7 @@ async function main() {
         height: 630,
         display: 'flex',
         flexDirection: 'column',
-        background: 'linear-gradient(155deg, #150C0C 0%, #0F0909 45%, #0B0707 100%)',
+        background: 'linear-gradient(155deg, #0C1518 0%, #0A1114 45%, #070A0D 100%)',
         padding: '64px 72px',
         position: 'relative',
         fontFamily: 'Inter',
@@ -65,7 +65,7 @@ async function main() {
         width: 560,
         height: 560,
         borderRadius: 999,
-        background: 'radial-gradient(circle, rgba(255,106,61,0.2) 0%, rgba(232,52,74,0) 70%)',
+        background: 'radial-gradient(circle, rgba(79,107,255,0.2) 0%, rgba(25,227,255,0) 70%)',
       },
     }),
 

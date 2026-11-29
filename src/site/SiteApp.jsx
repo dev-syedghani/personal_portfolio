@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
-import { FiBriefcase, FiCpu, FiFileText, FiGithub, FiHome, FiLayers, FiLinkedin, FiMail, FiMoon, FiPlay, FiSun, FiTerminal } from "react-icons/fi";
+import { FiBriefcase, FiCpu, FiFileText, FiGithub, FiHome, FiLayers, FiLinkedin, FiMail, FiMessageSquare, FiMoon, FiPlay, FiSun, FiTerminal } from "react-icons/fi";
 import resumeData from "../utils/resumeData";
 import Dock from "../components/reactbits/Dock";
 import { FunLayer } from "../components/FunLayer";
@@ -10,6 +10,7 @@ import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { usePointerFine } from "../hooks/usePointerFine";
 import { AchievementToasts, TrophyButton, unlock } from "./achievements";
 import { Terminal, openTerminal } from "./Terminal";
+import { HudRail } from "./HudRail";
 
 // Loaded on demand: the archive is its own view, and the games sit near the
 // bottom of the page. Both are warmed up once the page goes idle (below).
@@ -26,13 +27,14 @@ import { Expertise, Experience } from "./sections/Depth";
 import { Toolbox } from "./sections/Toolbox";
 import { ARCHIVE_HASH } from "./projects";
 import { Activity } from "./sections/Activity";
+import { Testimonials } from "./sections/Testimonials";
 import { Contact } from "./sections/Contact";
 import { Footer } from "./sections/Footer";
 import { scrollToEl, useSmoothScroll } from "./smoothScroll";
 import "lenis/dist/lenis.css";
 import "./site.css";
 
-const SECTIONS = ["top", "about", "work", "expertise", "skills", "experience", "github", "games", "contact"];
+const SECTIONS = ["top", "about", "work", "expertise", "skills", "experience", "github", "games", "recommendations", "contact"];
 
 /** Counts 0 → 100 over a black curtain, then lifts it. Skipped for reduced motion. */
 function Preloader({ onDone }) {
@@ -416,13 +418,14 @@ export default function SiteApp() {
   }, [isArchive]);
 
   const dockItems = [
-    { icon: <FiHome size={20} />, label: "Home", onClick: go("top"), active: active === "top" },
-    { icon: <FiLayers size={20} />, label: "Work", onClick: go("work"), active: active === "work" },
-    { icon: <FiCpu size={20} />, label: "Expertise", onClick: go("expertise"), active: active === "expertise" || active === "skills" },
-    { icon: <FiBriefcase size={20} />, label: "Experience", onClick: go("experience"), active: active === "experience" },
-    { icon: <FiGithub size={20} />, label: "Activity", onClick: go("github"), active: active === "github" },
-    { icon: <FiPlay size={20} />, label: "Games", onClick: go("games"), active: active === "games" },
-    { icon: <FiMail size={20} />, label: "Contact", onClick: go("contact"), active: active === "contact" },
+    { icon: <FiHome size={20} />, label: "01 · Home", onClick: go("top"), active: active === "top" },
+    { icon: <FiLayers size={20} />, label: "02 · Work", onClick: go("work"), active: active === "work" },
+    { icon: <FiCpu size={20} />, label: "03 · Expertise", onClick: go("expertise"), active: active === "expertise" || active === "skills" },
+    { icon: <FiBriefcase size={20} />, label: "04 · Experience", onClick: go("experience"), active: active === "experience" },
+    { icon: <FiGithub size={20} />, label: "05 · Activity", onClick: go("github"), active: active === "github" },
+    { icon: <FiPlay size={20} />, label: "06 · Games", onClick: go("games"), active: active === "games" },
+    { icon: <FiMessageSquare size={20} />, label: "07 · Recommendations", onClick: go("recommendations"), active: active === "recommendations" },
+    { icon: <FiMail size={20} />, label: "08 · Contact", onClick: go("contact"), active: active === "contact" },
     { separator: true },
     { icon: <FiLinkedin size={20} />, label: "LinkedIn", onClick: () => window.open(resumeData.linkedinUrl, "_blank", "noopener") },
     { icon: <FiFileText size={20} />, label: "Résumé", onClick: () => window.open(resumeData.resumeDownloads[0].file, "_blank", "noopener") },
@@ -433,6 +436,7 @@ export default function SiteApp() {
       <div className="site">
         <AnimatePresence>{loading && <Preloader onDone={() => setLoading(false)} />}</AnimatePresence>
         <ScrollProgress />
+        {!isArchive && <HudRail sections={SECTIONS} active={active} onJump={go} />}
         <div className="site-grain" aria-hidden="true" />
         {!reduced && <CursorGlow />}
         <Cursor />
@@ -468,6 +472,7 @@ export default function SiteApp() {
             <Suspense fallback={<section className="sec" id="games" style={{ minHeight: 720 }} />}>
               <Playground />
             </Suspense>
+            <Testimonials />
             <Contact />
           </main>
         )}

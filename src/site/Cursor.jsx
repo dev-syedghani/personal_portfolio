@@ -37,10 +37,10 @@ function CursorLayer() {
   const dot = useRef(null);
   const ring = useRef(null);
   const label = useRef(null);
-  const accent = useRef("#e8344a");
+  const accent = useRef("#19e3ff");
 
   useEffect(() => {
-    accent.current = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#e8344a";
+    accent.current = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#19e3ff";
   }, [mode]);
 
   useEffect(() => {

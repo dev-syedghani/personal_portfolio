@@ -9,7 +9,7 @@ export function useSpot() {
   const mode = useThemeMode();
   return {
     theme: mode,
-    spotlightColor: mode === "dark" ? "#ff4258" : "#cc1530",
+    spotlightColor: mode === "dark" ? "#19e3ff" : "#047a98",
     intensity: mode === "dark" ? 0.09 : 0.22,
     spotlightSize: 380,
     borderGlow: 0.6,

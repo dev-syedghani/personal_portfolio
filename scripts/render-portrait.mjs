@@ -7,10 +7,10 @@ import { readFile } from "node:fs/promises";
 
 const SCALE = 2.4; // 500px-wide SVG → 1200px, ~2× the largest on-screen size
 // The source SVG's backdrop glow is olive green; recolour it to the site's
-// ruby so the portrait doesn't carry a green halo. Only the glow stops and the
-// flat backdrop change — the photo itself is untouched.
-const CENTER = [0x5e, 0x1a, 0x26];
-const EDGE = [0x1a, 0x11, 0x11];
+// cyan so the portrait doesn't carry a green halo. Only the glow stops and
+// the flat backdrop change — the photo itself is untouched.
+const CENTER = [0x16, 0x38, 0x4e];
+const EDGE = [0x0d, 0x12, 0x17];
 const mix = (t) => "#" + CENTER.map((c, i) => Math.round(c + (EDGE[i] - c) * t).toString(16).padStart(2, "0")).join("");
 const svg = (await readFile("public/syed_ghani.svg", "utf8"))
   .replace(/<stop offset="([\d.]+)" stop-color="#[0-9a-fA-F]{6}"/g, (_, o) => `<stop offset="${o}" stop-color="${mix(Math.pow(Number(o), 1.1))}"`)

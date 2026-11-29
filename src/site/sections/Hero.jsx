@@ -1,5 +1,5 @@
-import React from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import React, { useRef, useState } from "react";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 import { FiArrowDownRight, FiArrowUpRight, FiMapPin } from "react-icons/fi";
 import resumeData from "../../utils/resumeData";
 import DotGrid from "../../components/reactbits/DotGrid";
@@ -14,8 +14,8 @@ import { useThemeMode } from "../../hooks/useThemeMode";
 
 // DotGrid paints on a canvas, so it takes real colours per theme.
 const DOTS = {
-  dark: { base: "#2a1b1b", active: "#ff7d88" },
-  light: { base: "#e4d6d3", active: "#cc1530" },
+  dark: { base: "#182329", active: "#19e3ff" },
+  light: { base: "#d3e4e9", active: "#047a98" },
 };
 
 const BADGES = [
@@ -26,6 +26,16 @@ const BADGES = [
 
 const ROLES = ["Shopify automation", "vendor integrations", "Rails backends", "billing systems"];
 const EASE = [0.22, 1, 0.36, 1];
+
+// Tap the map and it "transmits" one real stat at a time — same numbers
+// shown elsewhere on the page (Work, openSource), just a more playful way
+// to notice them.
+const SIGNALS = [
+  "148 PRs shipped in one quarter",
+  `${resumeData.openSource.combinedDownloads.toLocaleString()}+ gem downloads`,
+  "509 commits · 63 migrations",
+  "7 production SaaS products shipped",
+];
 
 // Built from the résumé's ongoing roles so the strapline can never contradict
 // the Experience timeline further down the page.
@@ -45,6 +55,28 @@ export function Hero({ ready }) {
   const { scrollY } = useScroll();
   const lift = useTransform(scrollY, [0, 700], [0, -60]);
   const fade = useTransform(scrollY, [0, 550], [1, 0]);
+  // Depth parallax inside the diorama: the plate (behind the photo) drifts
+  // down relative to the photo as the page scrolls, so it reads as receding;
+  // the badges (in front) drift up faster, so they read as popping forward.
+  // Both ride the stage's own --z translateZ via a --drift CSS var (see
+  // site.css) rather than framer's `style.transform`, which would overwrite
+  // translateZ outright and flatten the diorama.
+  const gate3d = !reduced && !narrow;
+  const plateDrift = useTransform(scrollY, [0, 700], [0, 22]);
+  const badgeDrift = useTransform(scrollY, [0, 700], [0, -26]);
+
+  // Click the exposed map strip → a radar ping expands from that point and
+  // reports one real stat, cycling through SIGNALS each tap.
+  const [pings, setPings] = useState([]);
+  const signalRef = useRef(0);
+  const sendPing = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const id = Date.now();
+    const text = SIGNALS[signalRef.current % SIGNALS.length];
+    signalRef.current += 1;
+    setPings((p) => [...p, { id, x: e.clientX - rect.left, y: e.clientY - rect.top, text }]);
+    setTimeout(() => setPings((p) => p.filter((it) => it.id !== id)), 1200);
+  };
 
   const appear = (delay) => ({
     initial: { opacity: 0, y: 14 },
@@ -141,7 +173,37 @@ export function Hero({ ready }) {
                   or overflow, or the stage collapses flat. */}
               <Tilt max={10} glare className="hero-tilt">
                 <div className="hero-stage">
-                  <span className="hero-plate" aria-hidden="true" />
+                  {/* Targeting-reticle corners, borrowed from map/HUD-style UIs
+                      (terraink.app's bordered map frame) — a framed-instrument
+                      read on the portrait rather than a plain photo card. */}
+                  <span className="hero-bracket hero-bracket-tl" aria-hidden="true" />
+                  <span className="hero-bracket hero-bracket-tr" aria-hidden="true" />
+                  <span className="hero-bracket hero-bracket-bl" aria-hidden="true" />
+                  <span className="hero-bracket hero-bracket-br" aria-hidden="true" />
+                  <motion.span className="hero-plate" aria-hidden="true" style={gate3d ? { "--drift": plateDrift } : undefined} />
+                  <button
+                    type="button"
+                    className="hero-plate-hit cursor-target"
+                    aria-label="Ping the map for a quick stat"
+                    data-cursor-label="ping"
+                    onClick={sendPing}
+                  />
+                  <AnimatePresence>
+                    {pings.map((p) => (
+                      <motion.span
+                        key={p.id}
+                        className="hero-ping"
+                        style={{ left: p.x, top: p.y }}
+                        initial={{ opacity: 1 }}
+                        animate={{ opacity: 0 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: reduced ? 0.01 : 1.1, ease: "easeOut" }}
+                      >
+                        <span className="hero-ping-ring" />
+                        <span className="hero-ping-label mono">{p.text}</span>
+                      </motion.span>
+                    ))}
+                  </AnimatePresence>
                   <div className="hero-photo cursor-target" data-cursor-label="hi there">
                     <img src={resumeData.photo} alt={resumeData.name} width={1200} height={1006} fetchpriority="high" decoding="async" />
                     <span className="hero-ring" aria-hidden="true" />
@@ -152,7 +214,12 @@ export function Hero({ ready }) {
 
                   {/* What I ship with day to day, floating in front of the portrait. */}
                   {BADGES.map((b, i) => (
-                    <span key={b.name} className={`hero-depth hero-badge hero-badge-${i + 1}`} style={{ "--z": `${[90, 70, 110][i]}px` }} aria-hidden="true">
+                    <motion.span
+                      key={b.name}
+                      className={`hero-depth hero-badge hero-badge-${i + 1}`}
+                      style={gate3d ? { "--z": `${[90, 70, 110][i]}px`, "--drift": badgeDrift } : { "--z": `${[90, 70, 110][i]}px` }}
+                      aria-hidden="true"
+                    >
                       <motion.span
                         style={{ display: "block" }}
                         initial={{ opacity: 0, scale: 0.6, y: 12 }}
@@ -164,7 +231,7 @@ export function Hero({ ready }) {
                           {b.name}
                         </span>
                       </motion.span>
-                    </span>
+                    </motion.span>
                   ))}
                 </div>
               </Tilt>
